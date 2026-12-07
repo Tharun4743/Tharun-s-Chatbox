@@ -1,69 +1,173 @@
-# Tharun-s-Chatbox — Real-Time Ephemeral WebSocket Chat & Room Isolation System
+<div align="center">
 
-[![Node.js](https://img.shields.io/badge/Backend-Node.js-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
-[![Socket.io](https://img.shields.io/badge/Networking-Socket.io_v4-010101?style=flat-square&logo=socket.io)](https://socket.io/)
-[![Tailwind CSS](https://img.shields.io/badge/UI-Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![License](https://img.shields.io/badge/License-Proprietary_%2F_Permission_Required-red?style=flat-square)](LICENSE.md)
+<img src="public/logo.png" alt="Techy Tharun's Chatbox Logo" width="120" style="border-radius: 16px;" />
 
-**Tharun-s-Chatbox** is an ephemeral real-time messaging application designed for instant, zero-persistence group discussions and collaboration rooms. Powered by Node.js and Socket.io, it provides room isolation, live typing indicators, presence tracking, and sub-20ms message broadcast latency with zero database logging for maximum privacy.
+# 💬 Techy Tharun's Chatbox — Multi-Provider Resilient AI Workspace
+
+### *Next.js 15 App Router Workspace with Multi-Key LLM Failover, Neon PostgreSQL, Google SSO & Attachment Parsing*
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Render_Portal-6366F1?style=for-the-badge&logo=render&logoColor=white)](https://tharunchatbox.onrender.com)
+[![Next.js](https://img.shields.io/badge/Next.js-15.0.3-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Prisma](https://img.shields.io/badge/ORM-Prisma_7_%2B_Neon_PG-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](prisma/schema.prisma)
+[![NextAuth](https://img.shields.io/badge/Auth-NextAuth_v5_Google_SSO-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://authjs.dev/)
+[![License](https://img.shields.io/badge/License-Proprietary-EF4444?style=for-the-badge)](LICENSE.md)
+
+[Live Demo](https://tharunchatbox.onrender.com) • [Prisma Schema](prisma/schema.prisma) • [Render Config](render.yaml) • [License](LICENSE.md)
+
+</div>
+
+> [!NOTE]
+> **Render Free-Tier Cold Start:** When waking the hosted instance at [`tharunchatbox.onrender.com`](https://tharunchatbox.onrender.com), initial container boot can take 50–90 seconds before subsequent chat and persistence requests run smoothly.
 
 ---
 
-## Problem Statement & Context
-Modern chat platforms compromise privacy and create friction for quick ad-hoc collaboration:
-- **Mandatory Account Creation**: Platforms like Slack, Discord, and Teams require extensive user onboarding and email verification for ephemeral conversations.
-- **Permanent Data Surveillance**: Chat logs and uploaded attachments remain permanently stored on cloud corporate servers.
-- **Excessive Resource Consumption**: Desktop chat clients consume hundreds of megabytes of RAM merely to exchange text messages.
+## 1. 📌 Problem Statement & Context
+
+Developers and students using single-provider LLM wrappers hit recurring reliability, privacy, and workflow bottlenecks:
+
+1. **Single API Key Exhaustion & Provider Downtime**: Binding a chat workspace to a single LLM key causes hard failures once daily token limits or provider rate limits are hit.
+2. **Ephemeral Browser-Only History**: Storing chats only in client storage loses multi-session conversation context, document uploads, and token usage telemetry across devices.
+3. **Fragmented Document & Image Tools**: Users frequently bounce between separate tools to inspect PDF/DOCX attachments, dictate prompts via microphone, generate images, and export formatted Markdown or PDF transcripts.
 
 ---
 
-## Existing Solutions & Critical Gaps
-| Messaging Platform | Registration Required | Data Persistence | Memory Usage |
+## 2. 🔍 Existing Solutions & Critical Gaps
+
+| Evaluation Dimension | Single-Provider Chat UIs | Stateless API Wrappers | **Techy Tharun's Chatbox** |
 | :--- | :--- | :--- | :--- |
-| **Enterprise Chat (Slack/Discord)** | Yes (Mandatory email/phone) | Indefinite cloud storage | >500MB RAM |
-| **Tharun-s-Chatbox** | **No (Enter nickname & join)** | **Zero (Ephemeral in-memory routing)** | **<20MB RAM in browser** |
+| **LLM Quota Resilience** | ❌ Hard failure on 429 / daily cap | ❌ Manual key replacement needed | ✅ **Automatic CSV multi-key rotation & failover (`KeyManager`: Groq 500k -> OpenRouter 200k -> OpenAI 100k/day)** |
+| **Persistent Multi-Device History** | ❌ Local browser state only | ❌ No conversation DB | ✅ **Neon Serverless PostgreSQL + Prisma 7 (`User`, `Chat`, `Message`, `FileUpload`, `UsageStat`)** |
+| **Document & Voice Tooling** | ⚠️ Copy-paste plain text only | ❌ No file extraction | ✅ **5 MB `pdf-parse` + `mammoth` DOCX text extraction, Base64 DB image storage, Web Speech input & jsPDF/MD export** |
+| **Modes & Image Prompts** | ⚠️ Generic chat prompt | ❌ Text only | ✅ **9 `CHAT_MODES`, slash commands (`/code`, `/doc`, `/clear`, `/export`), + Pollinations.ai image URLs** |
+
+### ⚠️ Critical Limitations of Existing Alternatives:
+
+- **Zero Provider Failover**: When a free-tier inference key hits `429 Too Many Requests`, conventional chat interfaces abort user sessions instead of rotating cleanly to healthy backup keys or secondary providers.
+- **Zero Abuse Throttling**: Open API proxies risk burst abuse without per-user request rate-limiting ahead of upstream LLM providers.
 
 ---
 
-## Proposed Solution & Architectural Innovation
-Tharun-s-Chatbox provides an **Ultra-Lightweight Ephemeral Communications Hub**:
-- **In-Memory WebSocket Multiplexing**: Channels messages through Socket.io rooms held entirely in volatile RAM; disconnecting wipes conversation state permanently.
-- **Dynamic Room Routing**: Users create custom isolated room keys for private team collaboration.
-- **Bi-Directional Presence Events**: Broadcasts real-time participant joins, departures, and active typing events.
-- **Sanitized Message Payloads**: Strips dangerous HTML and script tags to prevent Cross-Site Scripting (XSS) attacks.
+## 3. 💡 Proposed Solution & Architectural Innovation
+
+**Techy Tharun's Chatbox** is built with **Next.js 15 App Router**, **NextAuth v5 Google OAuth**, **Prisma 7 on Neon PostgreSQL**, and a custom **multi-provider KeyManager**:
+
+- **Multi-Key Priority Failover (`lib/key-manager.ts`)**: Parses comma-separated `GROQ_API_KEYS`, `OPENROUTER_API_KEYS`, and `OPENAI_API_KEYS` pools (supporting daily capacity budgets: Groq `500k/day`, OpenRouter `200k/day`, OpenAI `100k/day`), rotating keys automatically on rate limits before streaming SSE chunks back to the client.
+- **Google OAuth Session Gatekeeping (`middleware.ts`)**: Protects `/chat` and `/chat/[id]` with NextAuth v5 beta (`@auth/prisma-adapter`) against PostgreSQL `Account`, `Session`, and `VerificationToken` tables, plus in-memory sliding-window throttling (30 requests per 60 seconds per user on `POST /api/chat`).
+- **9 Specialized Chat Modes & Slash Commands**: Adapts system prompts and user memory across 9 `CHAT_MODES` alongside quick slash commands (`/code`, `/doc`, `/clear`, `/export`, etc.), Pollinations.ai (`image.pollinations.ai`) image generation, Web Speech API dictation, and Markdown / jsPDF export.
+- **In-App Attachment Extraction (`/api/upload`)**: Accepts files up to 5 MB, parses `.pdf` (`pdf-parse`), `.docx` (`mammoth`), and UTF-8 text into chat context, and persists Base64 image data URLs in PostgreSQL `FileUpload`.
 
 ---
 
-## Technical Approach & System Architecture
+## 4. ⚙️ Technical Approach & System Architecture
+
+### 📐 High-Level Architectural Flowchart:
+
 ```mermaid
-flowchart LR
-    ClientA["Client A (Browser)"] <-->|"WebSocket Full-Duplex"| Server["Socket.io In-Memory Server"]
-    ClientB["Client B (Browser)"] <-->|"WebSocket Full-Duplex"| Server
-    Server --> RoomManager["Volatile Room & Presence Manager"]
+graph TD
+    subgraph Client ["Next.js 15 App Router + React 18 + Tailwind v3"]
+        UI["Chat Workspace (`/chat`, `/chat/[id]`) · 9 Modes & Slash Commands"]
+        VoicePDF["Web Speech Voice Input + `react-markdown` + jsPDF Export"]
+        UI --> VoicePDF
+    end
+
+    subgraph EdgeMiddleware ["Next.js API & Auth Gate (`middleware.ts`)"]
+        Auth["NextAuth v5 Google OAuth (`/api/auth/[...nextauth]`)"]
+        RateLimit["In-Memory Rate Limiter (30 req / 60s / user)"]
+        UploadAPI["Upload API (`/api/upload`: 5 MB, `pdf-parse` + `mammoth`)"]
+        KeyMgr["`KeyManager.fetchWithFallback()` (`lib/key-manager.ts`)"]
+        Auth --> RateLimit --> KeyMgr
+        Auth --> UploadAPI
+    end
+
+    subgraph Persistence ["Neon Serverless PostgreSQL (`prisma/schema.prisma`)"]
+        PG[("8 Tables: `User`, `Chat`, `Message`, `FileUpload`, `UsageStat`, Auth")]
+    end
+
+    subgraph Providers ["Upstream AI & Media"]
+        Groq["Groq Pool (`GROQ_API_KEYS`)"]
+        OpenRouter["OpenRouter Pool (`OPENROUTER_API_KEYS`)"]
+        OpenAI["OpenAI Pool (`OPENAI_API_KEYS`)"]
+        Pollinations["Pollinations Image Prompts (`image.pollinations.ai`)"]
+    end
+
+    UI --> Auth
+    KeyMgr -->|"Primary"| Groq
+    KeyMgr -->|"Failover 1"| OpenRouter
+    KeyMgr -->|"Failover 2"| OpenAI
+    KeyMgr --> Pollinations
+    KeyMgr --> PG
+    UploadAPI --> PG
 ```
 
-### Component Deep-Dive & Execution Flow
-1. **Deterministic Data Pipeline**: Ingestion and validation pipelines execute with strict schema validation, cryptographic assertions, and decoupled asynchronous job queues.
-2. **State Transition Integrity**: Every critical business state change is governed by an immutable finite state machine pattern with atomic database transactions.
-3. **Resilience & Fault Tolerance**: Failover mechanisms, circuit breakers, and bounded retry intervals ensure zero operational disruption during network anomalies.
+| Layer | Technologies & Versions | Notes |
+| :--- | :--- | :--- |
+| **Framework & UI** | Next.js `15.0.3`, React `^18.3.1`, TypeScript `^5`, Tailwind CSS `^3.4.14`, Framer Motion `^11.18.2`, Radix UI, `next-themes` | Renders markdown via `react-markdown ^9.1.0`, `remark-gfm`, `rehype-raw`, `react-syntax-highlighter` |
+| **Authentication** | NextAuth `^5.0.0-beta.25`, `@auth/prisma-adapter ^2.11.1` | Google OAuth 2.0 gated via `middleware.ts` (`/login` redirect) |
+| **Database & ORM** | Neon Serverless PostgreSQL (`@neondatabase/serverless ^1.0.2`), Prisma `^7.7.0` (`@prisma/adapter-neon`) | Uses `DATABASE_URL` across [`prisma/schema.prisma`](prisma/schema.prisma) (`8` models) |
+| **Files & Export** | `pdf-parse ^1.1.4`, `mammoth ^1.12.0`, `jspdf ^2.5.2` | `POST /api/upload` (5 MB max), `GET /api/upload?id=...`, Markdown/PDF chat transcript download |
+| **API Routes** | `/api/chat` (`POST`), `/api/chats` (`GET`, `POST`), `/api/chats/[id]` (`GET`, `PATCH`, `DELETE`), `/api/upload`, `/api/keys` (`GET`), `/api/auth/[...nextauth]` | Legacy password/OTP routes return `410 Gone` in favor of Google OAuth SSO |
+| **Deployment** | [`render.yaml`](render.yaml) & [`vercel.json`](vercel.json) | Supports Render Node web service or Vercel Next.js hosting |
+
+### 🔄 End-to-End Operational Lifecycle Workflow:
+
+```mermaid
+flowchart LR
+    Login["1. Google SSO via NextAuth v5"] --> Upload["2. Optional 5 MB PDF / DOCX / Image Upload"]
+    Upload --> Route["3. Rate-Limited Chat + KeyManager Failover"]
+    Route --> Persist["4. Stream SSE + Persist Message & UsageStat"]
+```
+
+1. **Authenticate**: Users sign in via NextAuth Google OAuth (`/login`), initializing PostgreSQL user/session rows.
+2. **Compose & Attach**: Choose from 9 `CHAT_MODES`, dictate via Web Speech API, or attach up to 5 MB documents parsed server-side (`pdf-parse` / `mammoth`).
+3. **Resilient Inference & Storage**: `KeyManager` selects active API keys across Groq -> OpenRouter -> OpenAI with automatic failover, streams SSE responses, and commits `Message` + `UsageStat` records to Neon PostgreSQL.
+
+### ⚡ Quickstart & Local Setup:
+
+```bash
+# 1. Install Dependencies
+npm install
+
+# 2. Configure Environment (.env.example -> .env.local or .env)
+# Required keys:
+# DATABASE_URL, NEXTAUTH_SECRET (or AUTH_SECRET), NEXTAUTH_URL, AUTH_TRUST_HOST=true
+# GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+# GROQ_API_KEYS, OPENROUTER_API_KEYS, OPENAI_API_KEYS (comma-separated)
+# NEXT_PUBLIC_APP_NAME, NEXT_PUBLIC_APP_URL
+
+# 3. Generate Prisma Client & Push Schema to Neon PostgreSQL
+npm run db:generate
+npm run db:push
+
+# 4. Run Local Development Server (http://localhost:3000)
+npm run dev
+
+# Production Build & Start
+npm run build
+npm run start
+```
 
 ---
 
-## Quantifiable Impact & Measurable Benefits
-- **Sub-20ms Latency**: Near-instantaneous message delivery on standard broadband connections.
-- **Absolute Privacy**: Zero database writes; messages exist only in client browser memory during the session.
-- **Instant Setup**: Zero signup or authentication hurdles.
+## 5. 📈 Quantifiable Impact & Measurable Benefits
+
+- **3-Tier Multi-Key Provider Continuity**: Eliminates single-key deadlocks by automatically rotating through CSV key pools across Groq (`500k`/day), OpenRouter (`200k`/day), and OpenAI (`100k`/day).
+- **Predictable Cost & Traffic Control**: In-memory 30 requests / 60 seconds rate limiting protects free/paid key quotas from accidental loops or burst spikes.
+- **Persistent Multi-Session Auditability**: Tracks per-message tokens and provider usage stats inside Neon PostgreSQL `UsageStat` alongside full `Chat` history.
+- **All-in-One Productivity Surface**: Combines voice dictation, document extraction, image prompt generation, syntax-highlighted code blocks, and one-click PDF/Markdown downloads.
 
 ---
 
-## Feasibility, Operational Viability & Scalability
-- **Hosting**: Deployable as a single Node.js container on Render, Railway, or any Linux server.
+## 6. 🚀 Feasibility, Operational Viability & Scalability
+
+- **Serverless Connection Compatibility**: Uses `@neondatabase/serverless` with `@prisma/adapter-neon` so both Render (`render.yaml`) and Vercel (`vercel.json`) connect cleanly without exhausting PostgreSQL pools.
+- **Drop-In Provider Scaling**: Adding capacity requires only appending comma-separated keys to `GROQ_API_KEYS`, `OPENROUTER_API_KEYS`, or `OPENAI_API_KEYS` with zero code edits.
+- **Google Cloud OAuth Whitelisting**: Production instances only need their origin & `/api/auth/callback/google` URI registered in Google Cloud Console.
 
 ---
 
----
+## 7. 👨‍💻 Engineering Author
 
-## Author & Engineering Credentials
 <table border="0" itemscope itemtype="https://schema.org/Person">
   <tr>
     <td width="130" align="center" valign="middle">
@@ -72,18 +176,19 @@ flowchart LR
     <td>
       <h3 itemprop="name">Tharunkumar K</h3>
       <p>
-        <b itemprop="jobTitle">Full Stack Developer & AI Systems Engineer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
+        <b itemprop="jobTitle">Full-Stack Systems Engineer &amp; AI/ML Developer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
         🎓 <b>B.Tech in Information Technology</b> — <b>V.S.B. Engineering College, Karur</b> (Batch 2024–2028)<br/>
-        🏆 <b>2× Hackathon Winner</b> | 🥇 <b>CODE THUGS 2K26</b> | 🥉 <b>Neural Minds</b><br/>
-        🇮🇳 <b>India Innovates 2026 & Odoo × NMIT 2026 Finalist</b> | 🚀 <b>SIH 2025 & 2026 Top 50</b><br/>
-        🌟 Recognized for <b>Best GitHub Profile & Top Developer</b> @ <b>V.S.B. ENGINEERING COLLEGE</b>
+        💼 <b>Full-Stack Engineering Intern</b> — <b>Neura Global</b> (Certificate ID: <code>NG/SIP/2026/015</code>) · <b>Software Intern</b> — <b>Infosys Springboard</b><br/>
+        🏆 <b>1st Place Winner</b> — <b>Code Thugs 2K26</b> | 🥉 <b>3rd Prize</b> — <b>Neural Minds AI/ML Hackathon</b><br/>
+        🇮🇳 <b>National Finalist</b> — <b>Odoo × NMIT 2026 &amp; India Innovates 2026</b> | 🚀 <b>SIH 2025 &amp; 2026 Top 50 Nominee</b>
       </p>
       <p>
-        🚀 <b>Top Flagship Engineering Projects:</b><br/>
-        • 🏛️ <b>TaskManager (VSBEC IT Vault)</b> — Institutional Task Governance & LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/Taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://it-taskmanager.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🧠 <b>AURA</b> — Air-Gapped Local Multimodal RAG Engine & Offline AI Assistant &nbsp;<a href="https://github.com/Tharun4743/AURA"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • 🪖 <b>Smart Helmet IoT</b> — SIH Top 50 Dual-Unit Motorcycle Accident Prevention System &nbsp;<a href="https://github.com/Tharun4743/AGILE-INNOVATORS-smart-helmet-"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • ⚡ <b>GOAT-CE</b> — Isolated Distributed Multi-Language Code Execution Sandbox &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
+        🚀 <b>Flagship Engineering Systems:</b><br/>
+        • ⚡ <b>GOAT Code Editor (GOAT-CE)</b> — Real-Time Collaborative Web IDE, WebRTC Voice Mesh &amp; AI &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://goatcode-editor.onrender.com"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🏛️ <b>VSBEC IT Vault (TaskManager)</b> — Institutional Task Governance, Coding Sandbox &amp; LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://taskmanagervsbec.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🔍 <b>FINDORA AI</b> — 6-Signal Campus Lost &amp; Found Intelligence Network &amp; Telegram Bot &nbsp;<a href="https://github.com/Tharun4743/findora-ai"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://findoravsbec.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🧠 <b>TK-Vault (AURA)</b> — Sovereign Document Intelligence &amp; Air-Gapped Local RAG Engine &nbsp;<a href="https://github.com/Tharun4743/TK-Vault"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
+        • 🛡️ <b>SecureMailScope</b> — AI-Assisted Cryptographic Email Security Posture Engine &amp; MV3 Extension &nbsp;<a href="https://github.com/Tharun4743/SecureMailScope"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
       </p>
       <p>
         <a href="https://tharunkumark4743.netlify.app/"><img src="https://img.shields.io/badge/Portfolio-0284c7?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>&nbsp;
@@ -95,3 +200,16 @@ flowchart LR
     </td>
   </tr>
 </table>
+
+---
+
+## 8. 🔒 License
+
+Governed by [`LICENSE.md`](LICENSE.md) (*Copyright © 2024–2026 Tharunkumar K — All Rights Reserved*). Built by **Tharunkumar K** ([@Tharun4743](https://github.com/Tharun4743)).
+
+<!-- =========================================================================
+   SEO & RECRUITER METADATA
+   Project: Techy Tharun's Chatbox
+   Canonical URL: https://github.com/Tharun4743/Tharun-s-Chatbox
+   Author: Tharunkumar K (Tharun4743)
+========================================================================= -->
