@@ -66,35 +66,35 @@ Developers and students using single-provider LLM wrappers hit recurring reliabi
 ```mermaid
 graph TD
     subgraph Client ["Next.js 15 App Router + React 18 + Tailwind v3"]
-        UI["Chat Workspace (`/chat`, `/chat/[id]`) · 9 Modes & Slash Commands"]
-        VoicePDF["Web Speech Voice Input + `react-markdown` + jsPDF Export"]
+        UI["Chat Workspace (/chat, /chat/[id]) · 9 Modes & Slash Commands"]
+        VoicePDF["Web Speech Voice Input + react-markdown + jsPDF Export"]
         UI --> VoicePDF
     end
 
-    subgraph EdgeMiddleware ["Next.js API & Auth Gate (`middleware.ts`)"]
-        Auth["NextAuth v5 Google OAuth (`/api/auth/[...nextauth]`)"]
+    subgraph EdgeMiddleware ["Next.js API & Auth Gate (middleware.ts)"]
+        Auth["NextAuth v5 Google OAuth (/api/auth/[...nextauth])"]
         RateLimit["In-Memory Rate Limiter (30 req / 60s / user)"]
-        UploadAPI["Upload API (`/api/upload`: 5 MB, `pdf-parse` + `mammoth`)"]
-        KeyMgr["`KeyManager.fetchWithFallback()` (`lib/key-manager.ts`)"]
+        UploadAPI["Upload API (/api/upload: 5 MB, pdf-parse + mammoth)"]
+        KeyMgr["KeyManager.fetchWithFallback() (lib/key-manager.ts)"]
         Auth --> RateLimit --> KeyMgr
         Auth --> UploadAPI
     end
 
-    subgraph Persistence ["Neon Serverless PostgreSQL (`prisma/schema.prisma`)"]
-        PG[("8 Tables: `User`, `Chat`, `Message`, `FileUpload`, `UsageStat`, Auth")]
+    subgraph Persistence ["Neon Serverless PostgreSQL (prisma/schema.prisma)"]
+        PG[("8 Tables: User, Chat, Message, FileUpload, UsageStat, Auth")]
     end
 
     subgraph Providers ["Upstream AI & Media"]
-        Groq["Groq Pool (`GROQ_API_KEYS`)"]
-        OpenRouter["OpenRouter Pool (`OPENROUTER_API_KEYS`)"]
-        OpenAI["OpenAI Pool (`OPENAI_API_KEYS`)"]
-        Pollinations["Pollinations Image Prompts (`image.pollinations.ai`)"]
+        Groq["Groq Pool (GROQ_API_KEYS)"]
+        OpenRouter["OpenRouter Pool (OPENROUTER_API_KEYS)"]
+        OpenAI["OpenAI Pool (OPENAI_API_KEYS)"]
+        Pollinations["Pollinations Image Prompts (image.pollinations.ai)"]
     end
 
     UI --> Auth
-    KeyMgr -->|"Primary"| Groq
-    KeyMgr -->|"Failover 1"| OpenRouter
-    KeyMgr -->|"Failover 2"| OpenAI
+    KeyMgr -->|Primary| Groq
+    KeyMgr -->|Failover 1| OpenRouter
+    KeyMgr -->|Failover 2| OpenAI
     KeyMgr --> Pollinations
     KeyMgr --> PG
     UploadAPI --> PG
