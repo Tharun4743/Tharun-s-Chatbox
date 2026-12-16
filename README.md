@@ -28,6 +28,30 @@
 
 ---
 
+## Key Features
+
+- **Multi-Key LLM Failover (`lib/key-manager.ts`)**: Automatically rotates comma-separated API key pools across Groq (`500k`/day), OpenRouter (`200k`/day), and OpenAI (`100k`/day) on rate limits before streaming SSE responses.
+- **Persistent Neon PostgreSQL Storage (`prisma/schema.prisma`)**: Stores users, chats, messages, file uploads, and per-message token/provider `UsageStat` records using Prisma 7 and `@neondatabase/serverless`.
+- **Google OAuth & Rate Limiting (`middleware.ts`)**: Gates `/chat` and `/chat/[id]` with NextAuth v5 Google SSO (`@auth/prisma-adapter`) and enforces an in-memory 30 requests / 60 seconds per-user rate limit on `POST /api/chat`.
+- **Document Parsing & Image Storage (`/api/upload`)**: Accepts attachments up to 5 MB, extracting text from `.pdf` (`pdf-parse`), `.docx` (`mammoth`), and UTF-8 files while persisting Base64 image data URLs in PostgreSQL.
+- **9 Chat Modes, Voice & Export**: Supports 9 specialized `CHAT_MODES`, slash commands (`/code`, `/doc`, `/clear`, `/export`), Pollinations.ai image generation, Web Speech API voice input, and Markdown / `jsPDF` export.
+
+---
+
+## Tech Stack
+
+| Category | Technologies |
+| :--- | :--- |
+| **Framework & Language** | Next.js `15.0.3` (App Router), React `^18.3.1`, TypeScript `^5` |
+| **Styling & UI** | Tailwind CSS `^3.4.14`, Framer Motion `^11.18.2`, Radix UI, `next-themes`, `lucide-react` |
+| **Markdown & Code** | `react-markdown ^9.1.0`, `remark-gfm`, `rehype-raw`, `react-syntax-highlighter` |
+| **Authentication** | NextAuth `^5.0.0-beta.25` (Google OAuth), `@auth/prisma-adapter ^2.11.1` |
+| **Database & ORM** | Neon Serverless PostgreSQL (`@neondatabase/serverless ^1.0.2`), Prisma `^7.7.0` (`@prisma/adapter-neon`) |
+| **Files & Export** | `pdf-parse ^1.1.4`, `mammoth ^1.12.0`, `jspdf ^2.5.2` |
+| **Deployment** | Render (`render.yaml`), Vercel (`vercel.json`) |
+
+---
+
 ## 1. ðŸ“Œ Problem Statement & Context
 
 Developers and students using single-provider LLM wrappers hit recurring reliability, privacy, and workflow bottlenecks:
