@@ -1,8 +1,8 @@
-<div align="center">
+﻿<div align="center">
 
 <img src="public/logo.png" alt="Techy Tharun's Chatbox Logo" width="120" style="border-radius: 16px;" />
 
-# 💬 Techy Tharun's Chatbox — Multi-Provider Resilient AI Workspace
+# ðŸ’¬ Techy Tharun's Chatbox â€” Multi-Provider Resilient AI Workspace
 
 ### *Next.js 15 App Router Workspace with Multi-Key LLM Failover, Neon PostgreSQL, Google SSO & Attachment Parsing*
 
@@ -13,16 +13,16 @@
 [![NextAuth](https://img.shields.io/badge/Auth-NextAuth_v5_Google_SSO-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://authjs.dev/)
 [![License](https://img.shields.io/badge/License-Proprietary-EF4444?style=for-the-badge)](LICENSE.md)
 
-[Live Demo](https://tharunchatbox.onrender.com) • [Prisma Schema](prisma/schema.prisma) • [Render Config](render.yaml) • [License](LICENSE.md)
+[Live Demo](https://tharunchatbox.onrender.com) â€¢ [Prisma Schema](prisma/schema.prisma) â€¢ [Render Config](render.yaml) â€¢ [License](LICENSE.md)
 
 </div>
 
 > [!NOTE]
-> **Render Free-Tier Cold Start:** When waking the hosted instance at [`tharunchatbox.onrender.com`](https://tharunchatbox.onrender.com), initial container boot can take 50–90 seconds before subsequent chat and persistence requests run smoothly.
+> **Render Free-Tier Cold Start:** When waking the hosted instance at [`tharunchatbox.onrender.com`](https://tharunchatbox.onrender.com), initial container boot can take 50â€“90 seconds before subsequent chat and persistence requests run smoothly.
 
 ---
 
-## 1. 📌 Problem Statement & Context
+## 1. ðŸ“Œ Problem Statement & Context
 
 Developers and students using single-provider LLM wrappers hit recurring reliability, privacy, and workflow bottlenecks:
 
@@ -32,23 +32,23 @@ Developers and students using single-provider LLM wrappers hit recurring reliabi
 
 ---
 
-## 2. 🔍 Existing Solutions & Critical Gaps
+## 2. ðŸ” Existing Solutions & Critical Gaps
 
 | Evaluation Dimension | Single-Provider Chat UIs | Stateless API Wrappers | **Techy Tharun's Chatbox** |
 | :--- | :--- | :--- | :--- |
-| **LLM Quota Resilience** | ❌ Hard failure on 429 / daily cap | ❌ Manual key replacement needed | ✅ **Automatic CSV multi-key rotation & failover (`KeyManager`: Groq 500k -> OpenRouter 200k -> OpenAI 100k/day)** |
-| **Persistent Multi-Device History** | ❌ Local browser state only | ❌ No conversation DB | ✅ **Neon Serverless PostgreSQL + Prisma 7 (`User`, `Chat`, `Message`, `FileUpload`, `UsageStat`)** |
-| **Document & Voice Tooling** | ⚠️ Copy-paste plain text only | ❌ No file extraction | ✅ **5 MB `pdf-parse` + `mammoth` DOCX text extraction, Base64 DB image storage, Web Speech input & jsPDF/MD export** |
-| **Modes & Image Prompts** | ⚠️ Generic chat prompt | ❌ Text only | ✅ **9 `CHAT_MODES`, slash commands (`/code`, `/doc`, `/clear`, `/export`), + Pollinations.ai image URLs** |
+| **LLM Quota Resilience** | âŒ Hard failure on 429 / daily cap | âŒ Manual key replacement needed | âœ… **Automatic CSV multi-key rotation & failover (`KeyManager`: Groq 500k -> OpenRouter 200k -> OpenAI 100k/day)** |
+| **Persistent Multi-Device History** | âŒ Local browser state only | âŒ No conversation DB | âœ… **Neon Serverless PostgreSQL + Prisma 7 (`User`, `Chat`, `Message`, `FileUpload`, `UsageStat`)** |
+| **Document & Voice Tooling** | âš ï¸ Copy-paste plain text only | âŒ No file extraction | âœ… **5 MB `pdf-parse` + `mammoth` DOCX text extraction, Base64 DB image storage, Web Speech input & jsPDF/MD export** |
+| **Modes & Image Prompts** | âš ï¸ Generic chat prompt | âŒ Text only | âœ… **9 `CHAT_MODES`, slash commands (`/code`, `/doc`, `/clear`, `/export`), + Pollinations.ai image URLs** |
 
-### ⚠️ Critical Limitations of Existing Alternatives:
+### âš ï¸ Critical Limitations of Existing Alternatives:
 
 - **Zero Provider Failover**: When a free-tier inference key hits `429 Too Many Requests`, conventional chat interfaces abort user sessions instead of rotating cleanly to healthy backup keys or secondary providers.
 - **Zero Abuse Throttling**: Open API proxies risk burst abuse without per-user request rate-limiting ahead of upstream LLM providers.
 
 ---
 
-## 3. 💡 Proposed Solution & Architectural Innovation
+## 3. ðŸ’¡ Proposed Solution & Architectural Innovation
 
 **Techy Tharun's Chatbox** is built with **Next.js 15 App Router**, **NextAuth v5 Google OAuth**, **Prisma 7 on Neon PostgreSQL**, and a custom **multi-provider KeyManager**:
 
@@ -59,14 +59,14 @@ Developers and students using single-provider LLM wrappers hit recurring reliabi
 
 ---
 
-## 4. ⚙️ Technical Approach & System Architecture
+## 4. âš™ï¸ Technical Approach & System Architecture
 
-### 📐 High-Level Architectural Flowchart:
+### ðŸ“ High-Level Architectural Flowchart:
 
 ```mermaid
 graph TD
     subgraph Client ["Next.js 15 App Router + React 18 + Tailwind v3"]
-        UI["Chat Workspace (/chat, /chat/[id]) · 9 Modes & Slash Commands"]
+        UI["Chat Workspace (/chat, /chat/[id]) Â· 9 Modes & Slash Commands"]
         VoicePDF["Web Speech Voice Input + react-markdown + jsPDF Export"]
         UI --> VoicePDF
     end
@@ -109,7 +109,7 @@ graph TD
 | **API Routes** | `/api/chat` (`POST`), `/api/chats` (`GET`, `POST`), `/api/chats/[id]` (`GET`, `PATCH`, `DELETE`), `/api/upload`, `/api/keys` (`GET`), `/api/auth/[...nextauth]` | Legacy password/OTP routes return `410 Gone` in favor of Google OAuth SSO |
 | **Deployment** | [`render.yaml`](render.yaml) & [`vercel.json`](vercel.json) | Supports Render Node web service or Vercel Next.js hosting |
 
-### 🔄 End-to-End Operational Lifecycle Workflow:
+### ðŸ”„ End-to-End Operational Lifecycle Workflow:
 
 ```mermaid
 flowchart LR
@@ -122,7 +122,7 @@ flowchart LR
 2. **Compose & Attach**: Choose from 9 `CHAT_MODES`, dictate via Web Speech API, or attach up to 5 MB documents parsed server-side (`pdf-parse` / `mammoth`).
 3. **Resilient Inference & Storage**: `KeyManager` selects active API keys across Groq -> OpenRouter -> OpenAI with automatic failover, streams SSE responses, and commits `Message` + `UsageStat` records to Neon PostgreSQL.
 
-### ⚡ Quickstart & Local Setup:
+### âš¡ Quickstart & Local Setup:
 
 ```bash
 # 1. Install Dependencies
@@ -149,7 +149,7 @@ npm run start
 
 ---
 
-## 5. 📈 Quantifiable Impact & Measurable Benefits
+## 5. ðŸ“ˆ Quantifiable Impact & Measurable Benefits
 
 - **3-Tier Multi-Key Provider Continuity**: Eliminates single-key deadlocks by automatically rotating through CSV key pools across Groq (`500k`/day), OpenRouter (`200k`/day), and OpenAI (`100k`/day).
 - **Predictable Cost & Traffic Control**: In-memory 30 requests / 60 seconds rate limiting protects free/paid key quotas from accidental loops or burst spikes.
@@ -158,7 +158,7 @@ npm run start
 
 ---
 
-## 6. 🚀 Feasibility, Operational Viability & Scalability
+## 6. ðŸš€ Feasibility, Operational Viability & Scalability
 
 - **Serverless Connection Compatibility**: Uses `@neondatabase/serverless` with `@prisma/adapter-neon` so both Render (`render.yaml`) and Vercel (`vercel.json`) connect cleanly without exhausting PostgreSQL pools.
 - **Drop-In Provider Scaling**: Adding capacity requires only appending comma-separated keys to `GROQ_API_KEYS`, `OPENROUTER_API_KEYS`, or `OPENAI_API_KEYS` with zero code edits.
@@ -166,29 +166,29 @@ npm run start
 
 ---
 
-## 7. 👨‍💻 Engineering Author
+## 7. ðŸ‘¨â€ðŸ’» Engineering Author
 
 <table border="0" itemscope itemtype="https://schema.org/Person">
   <tr>
     <td width="130" align="center" valign="middle">
-      <img src="https://github.com/Tharun4743.png" width="105" style="border-radius: 6px;" alt="Tharunkumar K — Full Stack Developer & AI Systems Engineer at V.S.B. Engineering College" title="Tharunkumar K — V.S.B. Engineering College (VSBEC)" itemprop="image" />
+      <img src="https://github.com/Tharun4743.png" width="105" style="border-radius: 6px;" alt="Tharunkumar K â€” Full Stack Developer & AI Systems Engineer at V.S.B. Engineering College" title="Tharunkumar K â€” V.S.B. Engineering College (VSBEC)" itemprop="image" />
     </td>
     <td>
       <h3 itemprop="name">Tharunkumar K</h3>
       <p>
         <b itemprop="jobTitle">Full-Stack Systems Engineer &amp; AI/ML Developer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
-        🎓 <b>B.Tech in Information Technology</b> — <b>V.S.B. Engineering College, Karur</b> (Batch 2024–2028)<br/>
-        💼 <b>Full-Stack Engineering Intern</b> — <b>Neura Global</b> (Certificate ID: <code>NG/SIP/2026/015</code>) · <b>Software Intern</b> — <b>Infosys Springboard</b><br/>
-        🏆 <b>1st Place Winner</b> — <b>Code Thugs 2K26</b> | 🥉 <b>3rd Prize</b> — <b>Neural Minds AI/ML Hackathon</b><br/>
-        🇮🇳 <b>National Finalist</b> — <b>Odoo × NMIT 2026 &amp; India Innovates 2026</b> | 🚀 <b>SIH 2025 &amp; 2026 Top 50 Nominee</b>
+        ðŸŽ“ <b>B.Tech in Information Technology</b> â€” <b>V.S.B. Engineering College, Karur</b> (Batch 2024â€“2028)<br/>
+        ðŸ’¼ <b>Full-Stack Engineering Intern</b> â€” <b>Neura Global</b> (Certificate ID: <code>NG/SIP/2026/015</code>) Â· <b>Software Intern</b> â€” <b>Infosys Springboard</b><br/>
+        ðŸ† <b>1st Place Winner</b> â€” <b>Code Thugs 2K26</b> | ðŸ¥‰ <b>3rd Prize</b> â€” <b>Neural Minds AI/ML Hackathon</b><br/>
+        ðŸ‡®ðŸ‡³ <b>National Finalist</b> â€” <b>Odoo Ã— NMIT 2026 &amp; India Innovates 2026</b> | ðŸš€ <b>SIH 2025 &amp; 2026 Top 50 Nominee</b>
       </p>
       <p>
-        🚀 <b>Flagship Engineering Systems:</b><br/>
-        • ⚡ <b>GOAT Code Editor (GOAT-CE)</b> — Real-Time Collaborative Web IDE, WebRTC Voice Mesh &amp; AI &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://goatcode-editor.onrender.com"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🏛️ <b>VSBEC IT Vault (TaskManager)</b> — Institutional Task Governance, Coding Sandbox &amp; LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://taskmanagervsbec.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🔍 <b>FINDORA AI</b> — 6-Signal Campus Lost &amp; Found Intelligence Network &amp; Telegram Bot &nbsp;<a href="https://github.com/Tharun4743/findora-ai"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://findoravsbec.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🧠 <b>TK-Vault (AURA)</b> — Sovereign Document Intelligence &amp; Air-Gapped Local RAG Engine &nbsp;<a href="https://github.com/Tharun4743/TK-Vault"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • 🛡️ <b>SecureMailScope</b> — AI-Assisted Cryptographic Email Security Posture Engine &amp; MV3 Extension &nbsp;<a href="https://github.com/Tharun4743/SecureMailScope"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
+        ðŸš€ <b>Flagship Engineering Systems:</b><br/>
+        â€¢ âš¡ <b>GOAT Code Editor (GOAT-CE)</b> â€” Real-Time Collaborative Web IDE, WebRTC Voice Mesh &amp; AI &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://goatcode-editor.onrender.com"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        â€¢ ðŸ›ï¸ <b>VSBEC IT Vault (TaskManager)</b> â€” Institutional Task Governance, Coding Sandbox &amp; LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://taskmanagervsbec.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        â€¢ ðŸ” <b>FINDORA AI</b> â€” 6-Signal Campus Lost &amp; Found Intelligence Network &amp; Telegram Bot &nbsp;<a href="https://github.com/Tharun4743/findora-ai"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://findoravsbec.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        â€¢ ðŸ§  <b>TK-Vault (AURA)</b> â€” Sovereign Document Intelligence &amp; Air-Gapped Local RAG Engine &nbsp;<a href="https://github.com/Tharun4743/TK-Vault"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
+        â€¢ ðŸ›¡ï¸ <b>SecureMailScope</b> â€” AI-Assisted Cryptographic Email Security Posture Engine &amp; MV3 Extension &nbsp;<a href="https://github.com/Tharun4743/SecureMailScope"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
       </p>
       <p>
         <a href="https://tharunkumark4743.netlify.app/"><img src="https://img.shields.io/badge/Portfolio-0284c7?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>&nbsp;
@@ -203,9 +203,9 @@ npm run start
 
 ---
 
-## 8. 🔒 License
+## 8. ðŸ”’ License
 
-Governed by [`LICENSE.md`](LICENSE.md) (*Copyright © 2024–2026 Tharunkumar K — All Rights Reserved*). Built by **Tharunkumar K** ([@Tharun4743](https://github.com/Tharun4743)).
+Governed by [`LICENSE.md`](LICENSE.md) (*Copyright Â© 2024â€“2026 Tharunkumar K â€” All Rights Reserved*). Built by **Tharunkumar K** ([@Tharun4743](https://github.com/Tharun4743)).
 
 <!-- =========================================================================
    SEO & RECRUITER METADATA
