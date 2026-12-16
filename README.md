@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img src="public/logo.png" alt="Techy Tharun's Chatbox Logo" width="120" style="border-radius: 16px;" />
 
