@@ -22,6 +22,12 @@
 
 ---
 
+## 🔍 Visual Preview
+
+> Real-time multi-provider AI streaming chat interface with SSE response rendering and automatic key rotation.
+
+---
+
 ## 1. ðŸ“Œ Problem Statement & Context
 
 Developers and students using single-provider LLM wrappers hit recurring reliability, privacy, and workflow bottlenecks:
