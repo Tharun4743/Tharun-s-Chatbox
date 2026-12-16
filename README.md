@@ -152,9 +152,7 @@ flowchart LR
 2. **Compose & Attach**: Choose from 9 `CHAT_MODES`, dictate via Web Speech API, or attach up to 5 MB documents parsed server-side (`pdf-parse` / `mammoth`).
 3. **Resilient Inference & Storage**: `KeyManager` selects active API keys across Groq -> OpenRouter -> OpenAI with automatic failover, streams SSE responses, and commits `Message` + `UsageStat` records to Neon PostgreSQL.
 
-### âš¡ Quickstart & Local Setup:
-
-```bash
+#``bash
 # 1. Install Dependencies
 npm install
 
